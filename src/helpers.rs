@@ -123,6 +123,30 @@ fn get_word_from_cell(crossword: &Crossword, start_x: i32, start_y: i32, directi
     return word;
 }
 
+pub fn uppercase_first(s: &str) -> String {
+    let mut chars = s.chars();
+
+    match chars.next() {
+        None => String::new(),
+        Some(first) => {
+            first.to_uppercase().collect::<String>() + chars.as_str()
+        }
+    }
+}
+
+pub fn contains_numbers(s: &str) -> bool {
+    s.chars().any(|c| c.is_numeric())
+}
+
+pub fn contains_special_characters(s: &str) -> bool {
+    s.chars().any(|c| !c.is_alphanumeric())
+}
+
+pub fn contains_spaces(s: &str) -> bool {
+    s.chars().any(|c| c.is_whitespace())
+}
+
+
 #[cfg(test)]
 mod tests {
     use crate::random_provider::FakeRandomProvider;

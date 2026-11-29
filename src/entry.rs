@@ -1,3 +1,5 @@
+use crate::helpers;
+
 use serde::Deserialize;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -10,7 +12,7 @@ pub struct Entry {
 impl Entry {
         
     pub fn new(key: String, clue: String, ai_gen_confidence: Option<u32>) -> Entry {
-        Self {key: key, clue: clue, ai_gen_confidence:ai_gen_confidence}
+        Self {key: key.to_uppercase(), clue: helpers::uppercase_first(&clue), ai_gen_confidence:ai_gen_confidence}
     }
 
     pub fn get_key(&self) -> &str {
@@ -93,5 +95,19 @@ mod tests {
     {
         let t = Entry::new("_".to_string(), "ščž1".to_string(), None);
         assert_eq!(t.clue_len(), 4);
+    }
+
+    #[test]
+    fn key_is_uppercase()
+    {
+        let t = Entry::new("abc".to_string(), "ščž1".to_string(), None);
+        assert_eq!(t.get_key(), "ABC");
+    }
+
+    #[test]
+    fn clue_is_first_uppercase()
+    {
+        let t = Entry::new("abc".to_string(), "ščž1".to_string(), None);
+        assert_eq!(t.get_clue(), "Ščž1");
     }
 }
