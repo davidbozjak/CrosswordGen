@@ -120,6 +120,8 @@ impl Crossword
     }
 
     pub fn try_add_entry(&mut self, entry: &Entry) -> bool {
+        assert!(helpers::contains_all_uppercase(&entry.get_key()), "Expecting all entries to have a key with all uppercase characters");
+        
         if self.try_add_vertical(entry) { true } else { self.try_add_horizontal(entry) }
     }
 
@@ -635,5 +637,26 @@ mod tests {
 
         assert!(crossword.get_clues().count() == 4);
         assert!(crossword.get_clues().all(|f|f.answer_len == 4));
+    }
+
+    #[test]
+    fn try_add_after_generate_succedess()
+    {
+        let entries = [
+            Entry::new("abc".to_string(), "abc".to_string(), None),
+        ];
+
+        let mut crossword = Crossword::generate(100, 100, entries, & mut FakeRandomProvider::new(vec![0, 0, 0, 0, 0, 0, 0, 0, 0]));
+
+        crate::crossword_printer::print(&crossword);
+
+        let first_entry = Entry::new("a".to_string(), "Expected_vertical, col 1".to_string(), None);
+        assert!(crossword.try_add_entry(&first_entry));
+
+        let second_entry = Entry::new("b".to_string(), "Expected_vertical, col 2".to_string(), None);
+        assert!(crossword.try_add_entry(&second_entry));
+
+        let third_entry = Entry::new("c".to_string(), "Expected_vertical, col 3".to_string(), None);
+        assert!(crossword.try_add_entry(&third_entry));
     }
 }

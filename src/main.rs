@@ -15,6 +15,7 @@ use entry::Entry;
 use random_provider::DefaultRandomProvider;
 use serde::Deserialize;
 use std::fs;
+use std::collections::HashSet;
 use reqwest::blocking::get;
 
 fn main() {
@@ -64,23 +65,42 @@ fn main() {
     }
     
     if let Some(best) = & mut best_crossword {
-        let missing_words = helpers::get_missing_words(&best);
-        println!("Missing words: {:?}", missing_words);
-
-        let _ = fs::write("output/missing_words.txt", missing_words.join("\n") + "\n");
-
+        crossword_printer::print(&best);
+        
         let mut generated_clues:Vec<Entry> = Vec::new();
 
-        for word in missing_words {
-            if let Ok(clue) = clue_fetcher::get_clue(word.clone(), &config) {
+        let mut all_missing_words = HashSet::<String>::new();
+
+        // fill the missing words, one at a time
+
+        loop {
+            let missing_words = helpers::get_missing_words(&best);
+            
+            if missing_words.len() == 0 {
+                break;
+            }
+
+            all_missing_words.extend(missing_words.iter().cloned());
+
+            // naively always add the first missing row
+            let first_missing = &missing_words[0];
+            if let Ok(clue) = clue_fetcher::get_clue(first_missing.clone(), &config) {
                 let added = &best.try_add_entry(&clue);
                 if !added {
                     debug_panic_warn!("Failed to add (key: '{}', clue: '{}'), unexpected how this can happen. To investigate", clue.get_key(), clue.get_clue());
+                    break;
                 }
 
                 generated_clues.push(clue);
             }
+            else {
+                debug_panic_warn!("Failed to get clue from AI API for missing key '{}'", first_missing);
+                break;
+            }
         }
+
+        println!("Missing words: {:?}", all_missing_words);
+        let _ = fs::write("output/missing_words.txt", all_missing_words.iter().cloned().collect::<Vec<_>>().join("\n") + "\n");
 
         best.set_display_numbers();
 
