@@ -13,6 +13,7 @@ use crossword::Crossword;
 use config::Config;
 use entry::Entry;
 use random_provider::DefaultRandomProvider;
+use serde::Deserialize;
 use std::fs;
 use reqwest::blocking::get;
 
@@ -123,9 +124,16 @@ fn get_data(config:&Config) -> Result<Vec<Entry>, Box<dyn std::error::Error>> {
 }
 
 fn get_api_data(config:&Config) -> Result<Vec<Entry>, Box<dyn std::error::Error>> {
-    let results: Vec<Entry> = get(&config.clue_get_api)?.json()?;
+    #[derive(Debug, Deserialize)]
+    struct RawApiEntry {
+        key: String,
+        clue: String,
+        ai_gen_confidence: Option<u32>
+    }
+    
+    let results: Vec<RawApiEntry> = get(&config.clue_get_api)?.json()?;
 
-    let entries:Vec<Entry> = results.into_iter().map(Entry::from).collect();
+    let entries:Vec<Entry> = results.into_iter().map(|e| Entry::new(e.key, e.clue, e.ai_gen_confidence)).collect();
 
     Ok(entries)
 }

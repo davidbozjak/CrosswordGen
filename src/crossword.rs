@@ -84,10 +84,12 @@ impl Crossword
     {
         let mut crossword = Crossword {elements: Vec::new(), clues: Vec::new(), limit_x: limit_x, limit_y: limit_y};
 
+        assert!(helpers::contains_all_uppercase(&first.get_key()), "Expecting all entries to have a key with all uppercase characters");
         crossword.insert_entry(&first, 0, 0, ClueDirection::Horizontal);
 
         let mut entries_working_copy: Vec<Entry> = entries.into_iter().collect();
-        
+        assert!(entries_working_copy.iter().all(|w| helpers::contains_all_uppercase(&w.get_key())), "Expecting all entries to have a key with all uppercase characters");
+
         while entries_working_copy.len() > 0 {
 
             let mut avaliable_indexes = (0..entries_working_copy.len()).collect::<Vec<_>>();

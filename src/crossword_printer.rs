@@ -1,7 +1,6 @@
 use crate::crossword::Crossword;
 use crate::crossword::CellValue;
 use crate::crossword::ClueDirection;
-use crate::crossword::ClueStartCell;
 
 pub fn print(crossword: &Crossword) {
     

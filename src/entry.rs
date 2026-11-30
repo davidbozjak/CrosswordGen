@@ -1,8 +1,6 @@
 use crate::helpers;
 
-use serde::Deserialize;
-
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct Entry {
     key: String,
     clue: String,

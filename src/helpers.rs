@@ -146,6 +146,9 @@ pub fn contains_spaces(s: &str) -> bool {
     s.chars().any(|c| c.is_whitespace())
 }
 
+pub fn contains_all_uppercase(s: &str) -> bool {
+    s.chars().all(|c| c.is_uppercase())
+}
 
 #[cfg(test)]
 mod tests {
