@@ -74,7 +74,7 @@ fn main() {
             if let Ok(clue) = clue_fetcher::get_clue(word.clone(), &config) {
                 let added = &best.try_add_entry(&clue);
                 if !added {
-                    debug_panic_warn!("Failed to add (key'{}', clue '{}'), unexpected how this can happen. To investigate", clue.get_key(), clue.get_clue());
+                    debug_panic_warn!("Failed to add (key: '{}', clue: '{}'), unexpected how this can happen. To investigate", clue.get_key(), clue.get_clue());
                 }
 
                 generated_clues.push(clue);
