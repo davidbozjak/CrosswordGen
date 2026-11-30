@@ -36,7 +36,7 @@ fn main() {
 
     entries.retain(|w| {
         let key = w.get_key();
-        let invalid = contains_numbers(&key) || contains_special_characters(&key) || contains_spaces(&key);
+        let invalid = helpers::contains_numbers(&key) || helpers::contains_special_characters(&key) || helpers::contains_spaces(&key);
 
         if invalid {
             debug_panic_warn!("Key '{}' does not meet the requirements, skipping", key);
@@ -94,17 +94,6 @@ fn main() {
     }
 }
 
-fn contains_numbers(s: &str) -> bool {
-    s.chars().any(|c| c.is_numeric())
-}
-
-fn contains_special_characters(s: &str) -> bool {
-    s.chars().any(|c| !c.is_alphanumeric())
-}
-
-fn contains_spaces(s: &str) -> bool {
-    s.chars().any(|c| c.is_whitespace())
-}
 
 fn get_data(config:&Config) -> Result<Vec<Entry>, Box<dyn std::error::Error>> {
     let mut fetch_from_api: bool = false;
