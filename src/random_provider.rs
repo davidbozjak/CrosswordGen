@@ -36,6 +36,9 @@ impl RandomProvider for FakeRandomProvider {
     fn next_u32(& mut self) -> u32 {
         let v = self.values[self.index];
         self.index += 1;
+        if self.index >= self.values.len() {
+            self.index = 0;
+        }
         v
     }
 }
