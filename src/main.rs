@@ -82,7 +82,7 @@ fn main() {
 
             all_missing_words.extend(missing_words.iter().cloned());
 
-            // naively always add the first missing row
+            // naively always add the first missing word one at a time - potential for improvement to have some better heuristic to choose which missing word to add next, but this is good enough for now
             let first_missing = &missing_words[0];
             if let Ok(clue) = clue_fetcher::get_clue(first_missing.clone(), &config) {
                 let added = &best.try_add_entry(&clue);
