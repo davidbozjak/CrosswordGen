@@ -92,14 +92,13 @@ fn main() {
                     let added = best.try_add_entry(&clue);
                     
                     if added {
+                        generated_clues.push(clue);
                         break;  // break the for loop to regenerate missing_words, as the crossword has changed now
                     }
                     else {
                         debug_panic_warn!("Failed to add (key: '{}', clue: '{}'), unexpected how this can happen. To investigate", clue.get_key(), clue.get_clue());
                         break;
                     }
-
-                    generated_clues.push(clue);
                 }
                 else {
                     // if the API didn't provide a clue for the word: ignore it and try the next one -- but expectation is this will be very rare
