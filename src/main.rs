@@ -70,6 +70,7 @@ fn main() {
         let mut generated_clues:Vec<Entry> = Vec::new();
 
         let mut all_missing_words = HashSet::<String>::new();
+        let mut ignored_words = HashSet::<String>::new();
 
         // fill the missing words, one at a time
 
@@ -82,20 +83,28 @@ fn main() {
 
             all_missing_words.extend(missing_words.iter().cloned());
 
-            // naively always add the first missing word one at a time - potential for improvement to have some better heuristic to choose which missing word to add next, but this is good enough for now
-            let first_missing = &missing_words[0];
-            if let Ok(clue) = clue_fetcher::get_clue(first_missing.clone(), &config) {
-                let added = &best.try_add_entry(&clue);
-                if !added {
-                    debug_panic_warn!("Failed to add (key: '{}', clue: '{}'), unexpected how this can happen. To investigate", clue.get_key(), clue.get_clue());
-                    break;
+            for missing_word in missing_words.iter() {
+                if ignored_words.contains(missing_word) {
+                    continue;
                 }
+            
+                if let Ok(clue) = clue_fetcher::get_clue(missing_word.clone(), &config) {
+                    let added = best.try_add_entry(&clue);
+                    
+                    if added {
+                        break;  // break the for loop to regenerate missing_words, as the crossword has changed now
+                    }
+                    else {
+                        debug_panic_warn!("Failed to add (key: '{}', clue: '{}'), unexpected how this can happen. To investigate", clue.get_key(), clue.get_clue());
+                        break;
+                    }
 
-                generated_clues.push(clue);
-            }
-            else {
-                debug_panic_warn!("Failed to get clue from AI API for missing key '{}'", first_missing);
-                break;
+                    generated_clues.push(clue);
+                }
+                else {
+                    // if the API didn't provide a clue for the word: ignore it and try the next one -- but expectation is this will be very rare
+                    ignored_words.insert(missing_word.clone());
+                }
             }
         }
 
