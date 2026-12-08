@@ -79,6 +79,11 @@ fn main() {
             
             if missing_words.len() == 0 {
                 break;
+            } 
+            
+            if missing_words.iter().all(|w|ignored_words.contains(w)) {
+                // all were previously ignored, so we can't do anything more
+                break;
             }
 
             all_missing_words.extend(missing_words.iter().cloned());
@@ -101,7 +106,7 @@ fn main() {
                     }
                 }
                 else {
-                    // if the API didn't provide a clue for the word: ignore it and try the next one -- but expectation is this will be very rare
+                    println!("No clue could be generated for '{}', expected to be rare - investigate?", missing_word);
                     ignored_words.insert(missing_word.clone());
                 }
             }
